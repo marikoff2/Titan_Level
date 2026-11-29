@@ -48,3 +48,9 @@
 :root[data-mode=geom] header h1{font-size:18px}
 :root[data-mode=geom] .card{border-radius:3px}
 :root[data-mode=geom] .tabs button[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+
+/* kinematics.html в режиме раздела: свои имена цветов страницы → гамма TIA */
+:root[data-mode=kin]{--surface:#f3f4f5;--ink:#1f2428;--face2:#d3d8dc;--face3:#eceff1;--table:#c3cacf;--ball:#c25e00;--ind:#8a5a00}
+:root[data-mode=kin] .kinlinks,:root[data-mode=kin] .wrap>h1{display:none}
+:root[data-mode=kin] .wrap{padding-top:4px}
+:root[data-mode=kin] .box,:root[data-mode=kin] .fig{border-radius:3px}
