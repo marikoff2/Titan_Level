@@ -138,6 +138,7 @@ button:disabled{opacity:.5;cursor:default}
   <nav class="tabs" role="tablist">
     <button role="tab" data-tab="main" aria-selected="true">Ввод и 3D</button>
     <button role="tab" data-tab="chart" aria-selected="false">График</button>
+    <button role="tab" data-tab="kin" aria-selected="false" id="kinTab" hidden>Настройка Cycle 800 и 5-Axis Transformation</button>
   </nav>
 
   <div class="tabpane" id="tabMain">
@@ -759,7 +760,9 @@ function showTab(t){
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===t)));
   if(t==='main')resize();
 }
-document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{if(b.dataset.tab==='kin'){location.href='kinematics.html';return;}showTab(b.dataset.tab);});
+// раздел «Настройка Cycle 800 и 5-Axis» — пока только в Android-приложении
+if(window.TitanAndroid)document.getElementById('kinTab').hidden=false;
 // --- 3D на весь экран (кнопка «Назад» на телефоне тоже сворачивает)
 const fsBtn=document.getElementById('fsBtn'),fsViews=document.getElementById('fsViews');
 function setFs(on){host.classList.toggle('fs',on);document.body.classList.toggle('fsopen',on);
@@ -771,6 +774,7 @@ window.titanBack=()=>{if(host.classList.contains('fs')){setFs(false);return true
 addEventListener('keydown',e=>{if(e.key==='Escape'&&host.classList.contains('fs'))fsBtn.click();});
 fsViews.querySelectorAll('button').forEach(b=>b.onclick=()=>setView(b.dataset.v));
 buildInputs();build3D();renderSnaps();refreshChip();setView('vIso');resize();update();applyTheme();
+if(location.hash==='#chart')showTab('chart');
 (function loop(){controls.update();renderer.render(scene,camera);requestAnimationFrame(loop);})();
 </script>
 </body>
