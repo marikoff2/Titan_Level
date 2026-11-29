@@ -1,0 +1,632 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Настройка Cycle 800 и 5-Axis</title>
+<style>
+@font-face{font-family:"IBM Plex Sans";src:url("fonts/IBMPlexSans-Regular.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"IBM Plex Sans";src:url("fonts/IBMPlexSans-Medium.woff2") format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"IBM Plex Sans";src:url("fonts/IBMPlexSans-SemiBold.woff2") format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"IBM Plex Mono";src:url("fonts/IBMPlexMono-Regular.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"IBM Plex Mono";src:url("fonts/IBMPlexMono-Medium.woff2") format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"IBM Plex Mono";src:url("fonts/IBMPlexMono-SemiBold.woff2") format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"IBM Plex Sans Condensed";src:url("fonts/IBMPlexSansCondensed-Medium.woff2") format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"IBM Plex Sans Condensed";src:url("fonts/IBMPlexSansCondensed-SemiBold.woff2") format("woff2");font-weight:600;font-display:swap}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<style>
+/* Инструкция оператору: слева порядок действий, справа живая схема с отсчётами в базе */
+:root{
+ --bg:#eef1f3;--surface:#ffffff;--ink:#1b2329;--muted:#5d6a73;--line:#d3dade;--input:#f6f8f9;
+ --accent:#2563a8;--ball:#d0601a;--ind:#9a6206;--face2:#dbe1e5;--face3:#f1f4f5;--table:#c9d1d6;
+ --f-ui:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--f-head:"IBM Plex Sans Condensed","Arial Narrow",Arial,sans-serif;--f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+ --bg:#12171b;--surface:#1a2126;--ink:#e3e8eb;--muted:#9aa6ae;--line:#2c363d;--input:#141a1e;
+ --accent:#6ea8e6;--ball:#f08a4b;--ind:#e0a43a;--face2:#26313a;--face3:#1e272d;--table:#2f3a42;color-scheme:dark}}
+:root[data-theme="dark"]{
+ --bg:#12171b;--surface:#1a2126;--ink:#e3e8eb;--muted:#9aa6ae;--line:#2c363d;--input:#141a1e;
+ --accent:#6ea8e6;--ball:#f08a4b;--ind:#e0a43a;--face2:#26313a;--face3:#1e272d;--table:#2f3a42;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--f-ui)}
+.wrap{max-width:1180px;margin:0 auto;padding-block:28px 60px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font:600 26px/1.15 var(--f-head);margin:0;letter-spacing:.01em;text-wrap:balance}
+.eyebrow{font-family:var(--f-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.tabs{display:flex;flex-wrap:wrap;border-bottom:1px solid var(--line);margin:16px 0 0}
+.tabs a{display:block;text-decoration:none;border-bottom:2px solid transparent;padding:8px 16px;font-family:var(--f-head);font-weight:600;font-size:16px;color:var(--muted)}
+.tabs a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--accent)}
+h2{font:600 21px/1.2 var(--f-head);margin:0;text-wrap:balance}
+h3{font:600 13px/1.3 var(--f-ui);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:14px 0 4px}
+.sub{color:var(--muted);margin:0;font-family:var(--f-mono);font-size:13px}
+.intro{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin:22px 0 30px}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:14px 16px;min-width:0}
+.box p,.box ul,.box ol{margin:4px 0 0}
+ul,ol{padding-left:20px}
+li{margin:2px 0}
+.step{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:22px;padding:26px 0;border-top:1px solid var(--line)}
+@media (max-width:860px){.step{grid-template-columns:minmax(0,1fr)}}
+.num{font:500 13px var(--f-mono);color:var(--accent);margin:0 0 2px}
+.fig{background:var(--surface);border:1px solid var(--line);border-radius:6px;overflow:hidden;min-width:0}
+.fig svg{display:block;width:100%;height:auto}
+.bar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:10px 12px;border-top:1px solid var(--line);font:13px var(--f-mono);font-variant-numeric:tabular-nums}
+.bar .k{color:var(--muted)}
+.cap{padding:10px 12px 0;font-size:14px;min-height:46px}
+.ctl{display:flex;gap:8px;align-items:center;padding:0 12px 12px}
+button{font:14px var(--f-ui);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:6px 12px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.prog{flex:1;height:3px;background:var(--line);border-radius:2px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--accent)}
+.rec{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 12px}
+.chip{font:500 13px var(--f-mono);border:1px solid var(--ind);color:var(--ind);border-radius:4px;padding:1px 8px}
+.ind{color:var(--ind);font-weight:500}
+.warn{border-left:3px solid var(--ind);padding:6px 10px;margin:10px 0 0;background:var(--surface);border-radius:0}
+.tag{font:500 12px var(--f-mono);color:var(--muted)}
+code{font:13px var(--f-mono)}
+table.sum{border-collapse:collapse;width:100%;font-size:14px}
+table.sum td,table.sum th{border-top:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+table.sum th{font-weight:500;color:var(--muted);font-size:13px}
+table.sum td.v{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.tw{overflow-x:auto}
+.kg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 14px;margin:6px 0 4px}
+.kg label{display:block;font-size:13px;color:var(--muted);margin:0 0 3px}
+.kg input,.kg select{width:100%;box-sizing:border-box;font:15px var(--f-mono);padding:6px 8px;border:1px solid var(--line);border-radius:4px;background:var(--input);color:var(--ink);text-align:right}
+.kg select{text-align:left;font-family:var(--f-ui)}
+.kg input:focus-visible,.kg select:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.kres{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:8px 0}
+.kres div{background:var(--bg);border-radius:6px;padding:8px 12px}
+.kres span{display:block;font-size:12px;color:var(--muted)}
+.kres b{font:500 18px var(--f-mono);font-variant-numeric:tabular-nums}
+.kout{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px;margin-top:14px}
+.kt{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+.kt td,.kt th{border-top:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.kt th{font-weight:500;color:var(--muted);font-size:13px}
+.kt td.v{font-family:var(--f-mono)}
+.kt small{display:block;font:11px var(--f-mono);color:var(--muted)}
+pre.kl{font:12.5px/1.55 var(--f-mono);background:var(--bg);border-radius:6px;padding:10px 12px;margin:8px 0 0;overflow-x:auto;white-space:pre}
+.khead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.kerr{color:var(--ball);font-size:14px;min-height:0}
+
+</style>
+<div class="wrap">
+<div class="eyebrow">TITAN4020 · голова HS02 · шарик и индикатор</div>
+<h1>Настройка Cycle 800 и 5-Axis Transformation</h1>
+<p class="sub" style="margin-top:4px">Инструкция для оператора: замер кинематики головы, ввод в калькулятор, проверка</p>
+<nav class="tabs" aria-label="Разделы приложения">
+<a href="index.html">Ввод и 3D</a><a href="index.html#chart">График</a><a href="kinematics.html" aria-current="page">Настройка Cycle 800 и 5-Axis Transformation</a>
+</nav>
+
+<div class="intro">
+<div class="box"><h3 style="margin-top:0">Что понадобится</h3><ul>
+<li>Оправка с калиброванным шариком.</li>
+<li>Стойка на магните и микронный индикатор. Для шага 5 — второй индикатор.</li>
+<li>Калькулятор внизу экрана — туда записываются отсчёты. Они сохраняются в телефоне.</li></ul></div>
+<div class="box"><h3 style="margin-top:0">Как найти вершину шарика</h3><p>Шарик круглый, поэтому вершину ищем в двух направлениях.</p><ol>
+<li>Покачать первую ось туда-обратно на 1–2 мм. Остановиться там, где стрелка дальше всего.</li>
+<li>То же самое второй осью.</li></ol>
+<p>Какими осями качать — написано в каждом шаге.</p></div>
+<div class="box"><h3 style="margin-top:0">Общие правила</h3><ul>
+<li>Перед каждым поворотом оси A поднять Z, чтобы не ударить по индикатору.</li>
+<li>К нулю подходить всегда с одной стороны. Проскочили — отойти на 0,2 мм и подойти снова.</li>
+<li>Последний миллиметр — маховичком, медленно.</li>
+<li>Значения брать с экрана в базе, которую включили в шаге 1.</li></ul></div>
+</div>
+
+<section class="step" id="s1">
+<div><p class="num">Шаг 1</p><h2>Подготовка</h2>
+<h3>Что сделать</h3><ol>
+<li>Вставить оправку с шариком в шпиндель.</li>
+<li>Ось A в 0, ось C в 0.</li>
+<li>Сориентировать шпиндель (<code>SPOS</code>), чтобы шарик не бил.</li>
+<li>В MDA выполнить <code>TRAFOOF</code> и <code>TCARR=0</code>, включить свободную базу, которую назвал наладчик (например, <code>G505</code>).</li>
+<li>Замерить оправку: длину от торца шпинделя до кончика шарика и диаметр шарика.</li></ol>
+<h3>Что записать</h3><p>Длину и диаметр → в калькулятор, поля «Торец → кончик шарика» и «Диаметр шарика».</p>
+</div><div class="fig" data-scene="prep"></div></section>
+
+<section class="step" id="s2">
+<div><p class="num">Шаг 2</p><h2>Индикатор под шарик, ноль базы</h2>
+<h3>Что сделать</h3><ol>
+<li>Поставить стойку на стол под шарик. Индикатор вертикально, наконечник вверх.</li>
+<li>Опустить Z, чтобы нижняя вершина шарика нажала на наконечник и стрелка прошла 0,3–0,5 мм.</li>
+<li>Покачать X — найти вершину и остановиться в ней.</li>
+<li>Покачать Y — найти вершину и остановиться в ней.</li>
+<li>Повернуть шкалу индикатора, чтобы стрелка встала на 0.</li>
+<li>Установить в этой точке X0, Y0, Z0 в базе.</li></ol>
+<h3>Что записать</h3><p>В калькулятор, поле «Z при A = 0» → 0.</p>
+</div><div class="fig" data-scene="z0"></div></section>
+
+<section class="step" id="s3">
+<div><p class="num">Шаг 3</p><h2>Ось A на +90</h2>
+<h3>Что сделать</h3><ol>
+<li>Поднять Z вверх, чтобы не ударить по индикатору при повороте оси A.</li>
+<li>Повернуть ось A на +90.</li>
+<li>Ехать по Y, пока шарик не встанет над индикатором (Y около −398).</li>
+<li>Опустить Z: подвести нижнюю вершину шарика к индикатору. Последний миллиметр — маховичком.</li>
+<li>Покачать X — найти вершину.</li>
+<li>Покачать Y — найти вершину.</li>
+<li>Опустить Z, пока стрелка не встанет на 0.</li>
+<li>Записать Z с экрана.</li></ol>
+<p class="warn">Перед поворотом посмотреть, чтобы голова не задела стойку.</p>
+<h3>Что записать</h3><p>Z → в калькулятор, поле «Z при A = +угол».</p>
+</div><div class="fig" data-scene="zp"></div></section>
+
+<section class="step" id="s4">
+<div><p class="num">Шаг 4</p><h2>Ось A на −90</h2>
+<h3>Что сделать</h3><ol>
+<li>Поднять Z вверх, чтобы не ударить по индикатору при повороте оси A.</li>
+<li>Ехать по Y в 0.</li>
+<li>Повернуть ось A на −90.</li>
+<li>Ехать по Y, пока шарик не встанет над индикатором (Y около +398).</li>
+<li>Опустить Z: подвести нижнюю вершину шарика к индикатору. Последний миллиметр — маховичком.</li>
+<li>Покачать X — найти вершину.</li>
+<li>Покачать Y — найти вершину.</li>
+<li>Опустить Z, пока стрелка не встанет на 0.</li>
+<li>Записать Z с экрана.</li></ol>
+<p class="warn">Перед поворотом посмотреть, чтобы голова не задела стойку.</p>
+<h3>Что записать</h3><p>Z → в калькулятор, поле «Z при A = −угол».</p>
+</div><div class="fig" data-scene="zm"></div></section>
+
+<section class="step" id="s5">
+<div><p class="num">Шаг 5 · если попросил наладчик</p><h2>Второй индикатор вдоль X</h2>
+<p>Голова в A = +90, шарик над нижним индикатором, как в конце шага 3.</p>
+<h3>Что сделать</h3><ol>
+<li>Поставить второй индикатор горизонтально вдоль X, с плюсовой стороны, наконечником в боковую вершину шарика.</li>
+<li>Ехать X к индикатору, пока стрелка не пройдёт 0,3–0,5 мм.</li>
+<li>Покачать Y — найти вершину.</li>
+<li>Покачать Z — найти вершину.</li>
+<li>Повернуть шкалу индикатора, чтобы стрелка встала на 0.</li>
+<li>Записать X с экрана.</li>
+<li>Отвести X от индикатора на 0,5 мм.</li>
+<li>Поднять Z вверх, чтобы не ударить по индикатору при повороте оси A. Ехать по Y в 0.</li>
+<li>Повернуть ось A на −90.</li>
+<li>Ехать по Y около +398 и опустить Z на ту же высоту, что в пункте 4.</li>
+<li>Ехать X к индикатору, пока стрелка почти не дойдёт до 0.</li>
+<li>Покачать Y — найти вершину.</li>
+<li>Покачать Z — найти вершину.</li>
+<li>Довести X до 0 по индикатору.</li>
+<li>Записать X с экрана.</li></ol>
+<h3>Что записать</h3><p>Первый X → поле «Вдоль оси A при +угле», второй X → поле «Вдоль оси A при −угле».</p>
+<p class="tag">Схема — вид сверху, голова показана контуром.</p>
+</div><div class="fig" data-scene="tilt"></div></section>
+
+<section class="step" id="s6">
+<div><p class="num">Шаг 6</p><h2>Ось C, индикатор вдоль X</h2>
+<h3>Что сделать</h3><ol>
+<li>Убрать нижний индикатор. Ось A в 0, ось C в 0. Ехать в X0, Y0, Z0.</li>
+<li>Поставить индикатор горизонтально вдоль X, с плюсовой стороны, наконечником в боковую вершину шарика. Поджать на 0,3–0,5 мм.</li>
+<li>Покачать Y — найти вершину.</li>
+<li>Покачать Z — найти вершину.</li>
+<li>Повернуть шкалу индикатора, чтобы стрелка встала на 0.</li>
+<li>Записать X с экрана.</li>
+<li>Отвести X от индикатора на 0,5 мм.</li>
+<li>Повернуть ось C на 180.</li>
+<li>Ехать X к индикатору, пока стрелка почти не дойдёт до 0.</li>
+<li>Покачать Y — найти вершину.</li>
+<li>Покачать Z — найти вершину.</li>
+<li>Довести X до 0 по индикатору.</li>
+<li>Записать X с экрана.</li></ol>
+<h3>Что записать</h3><p>Первый X → поле «X при C = 0», второй X → поле «X при C = 180».</p>
+<p class="tag">Вид сверху. Сдвиги шарика на схеме увеличены в 150 раз, иначе их не видно.</p>
+</div><div class="fig" data-scene="cx"></div></section>
+
+<section class="step" id="s7">
+<div><p class="num">Шаг 7</p><h2>Ось C, индикатор вдоль Y</h2>
+<h3>Что сделать</h3><ol>
+<li>Убрать индикатор шага 6. Ось C в 0. Ехать в X0, Y0, Z0.</li>
+<li>Поставить индикатор горизонтально вдоль Y, с плюсовой стороны, наконечником в боковую вершину шарика. Поджать на 0,3–0,5 мм.</li>
+<li>Покачать X — найти вершину.</li>
+<li>Покачать Z — найти вершину.</li>
+<li>Повернуть шкалу индикатора, чтобы стрелка встала на 0.</li>
+<li>Записать Y с экрана.</li>
+<li>Отвести Y от индикатора на 0,5 мм.</li>
+<li>Повернуть ось C на 180.</li>
+<li>Ехать Y к индикатору, пока стрелка почти не дойдёт до 0.</li>
+<li>Покачать X — найти вершину.</li>
+<li>Покачать Z — найти вершину.</li>
+<li>Довести Y до 0 по индикатору.</li>
+<li>Записать Y с экрана.</li></ol>
+<h3>Что записать</h3><p>Первый Y → поле «Y при C = 0», второй Y → поле «Y при C = 180».</p>
+<p class="tag">Вид сверху. Сдвиги шарика на схеме увеличены в 150 раз.</p>
+</div><div class="fig" data-scene="cy"></div></section>
+
+<section class="step" id="s8">
+<div><p class="num">Шаг 8</p><h2>Проверка после ввода</h2>
+<p>Делается после того, как наладчик ввёл результат в станок.</p>
+<h3>Что сделать</h3><ol>
+<li>Индикатор под шарик, как в шаге 2. Ось A в 0, ось C в 0, X0, Y0, Z0. Стрелка на 0.</li>
+<li>В MDA включить <code>TRAORI</code> и инструмент, который назвал наладчик.</li>
+<li>Медленно повернуть ось A на +90. Голова сама поедет по Y и Z.</li>
+<li>Повернуть ось A на −90.</li>
+<li>Вернуть ось A в 0.</li>
+<li>Смотреть на стрелку всё время поворота.</li></ol>
+<h3>Что записать</h3><p>Насколько стрелка ушла от 0 при +90 и при −90. Ушла больше 0,01 мм — сообщить наладчику.</p>
+</div><div class="fig" data-scene="chk"></div></section>
+
+<section class="step" style="display:block">
+<h2 style="margin-bottom:10px">Что вписать в калькулятор</h2>
+<div class="tw"><table class="sum">
+<tr><th>Поле калькулятора</th><th>Откуда</th></tr>
+<tr><td>Торец → кончик шарика, диаметр шарика</td><td>Шаг 1, замер оправки</td></tr>
+<tr><td>Z при A = 0</td><td>Шаг 2 — всегда 0</td></tr>
+<tr><td>Z при A = +угол</td><td>Шаг 3, Z с экрана</td></tr>
+<tr><td>Z при A = −угол</td><td>Шаг 4, Z с экрана</td></tr>
+<tr><td>Вдоль оси A при +угле / −угле</td><td>Шаг 5, два X с экрана (если делали)</td></tr>
+<tr><td>X при C = 0 / C = 180</td><td>Шаг 6, два X с экрана</td></tr>
+<tr><td>Y при C = 0 / C = 180</td><td>Шаг 7, два Y с экрана</td></tr>
+</table></div>
+<div class="box" style="margin-top:14px"><h3 style="margin-top:0">Для наладчика: какая база годится</h3><ul>
+<li>Свободная настраиваемая: G505…G599 (если включены) или G55–G57, если ими никто не пользуется. G54 не трогать. G58/G59 у Siemens — программируемые сдвиги, не подходят.</li>
+<li>В базе только сдвиг X, Y, Z. A и C = 0, поворотов, масштаба и зеркала нет.</li>
+<li>Весь замер — один и тот же T/D (или D0). После RESET проверить, что база осталась активной [предп.: сброс может вернуть G500].</li>
+<li>Компенсация EEC из архива выключена (MD32700 = 0) или своя. Направление +A (носок в +Y при A=+90) проверить на станке [предп.].</li></ul></div>
+</section>
+
+<section class="step" style="display:block" id="calc">
+<p class="num">Расчёт</p><h2 style="margin-bottom:6px">Калькулятор: куда записывать результат</h2>
+<p style="margin:0 0 10px;color:var(--muted)">Сначала в полях пример из архива. Подставьте свои отсчёты в базе — таблицы ниже пересчитаются сразу, значения сохранятся в телефоне.</p><p style="margin:0 0 10px"><button type="button" id="k-ex">Вернуть пример</button></p>
+<div class="box">
+<h3 style="margin-top:0">Оправка и оси</h3>
+<div class="kg">
+<div><label for="k-lt">Торец → кончик шарика, мм</label><input id="k-lt" type="number" step="0.001" value="160"></div>
+<div><label for="k-db">Диаметр шарика, мм</label><input id="k-db" type="number" step="0.001" value="20"></div>
+<div><label for="k-ad">Ось A при C = 0 вдоль</label><select id="k-ad"><option value="x+">+X</option><option value="x-">−X</option><option value="y+">+Y</option><option value="y-">−Y</option></select></div>
+<div><label for="k-th">Угол A при замере, °</label><input id="k-th" type="number" step="1" value="90"></div>
+<div><label for="k-nr">Номер набора поворота</label><input id="k-nr" type="number" step="1" value="1"></div>
+</div>
+<h3>Ось A — шаги 2–4 (Z в базе)</h3>
+<div class="kg">
+<div><label for="k-z0">Z при A = 0</label><input id="k-z0" type="number" step="0.0001" value="0"></div>
+<div><label for="k-zp">Z при A = +угол</label><input id="k-zp" type="number" step="0.0001" value="-398.0922"></div>
+<div><label for="k-zm">Z при A = −угол</label><input id="k-zm" type="number" step="0.0001" value="-398.0098"></div>
+</div>
+<h3>Перекос оси A — шаг 5, по желанию</h3>
+<div class="kg">
+<div><label for="k-xp">Вдоль оси A при +угле</label><input id="k-xp" type="number" step="0.0001" placeholder="0.003"></div>
+<div><label for="k-xm">Вдоль оси A при −угле</label><input id="k-xm" type="number" step="0.0001" placeholder="-0.003"></div>
+</div>
+<h3>Ось C — шаги 6–7</h3>
+<div class="kg">
+<div><label for="k-x0">X при C = 0</label><input id="k-x0" type="number" step="0.0001" value="0"></div>
+<div><label for="k-x1">X при C = 180</label><input id="k-x1" type="number" step="0.0001" value="0.1678"></div>
+<div><label for="k-y0">Y при C = 0</label><input id="k-y0" type="number" step="0.0001" value="0"></div>
+<div><label for="k-y1">Y при C = 180</label><input id="k-y1" type="number" step="0.0001" value="0.0552"></div>
+</div>
+<p class="kerr" id="k-err"></p>
+<h3>Результат замера</h3>
+<div class="kres">
+<div><span>Ось A → центр шарика, мм</span><b id="k-rR">—</b></div>
+<div><span>Плечо L_A (ось A → торец), мм</span><b id="k-rL">—</b></div>
+<div><span>Шпиндель от оси A, мм</span><b id="k-rS">—</b></div>
+<div><span>Шпиндель от оси C, X / Y, мм</span><b id="k-rC">—</b></div>
+</div>
+<p id="k-chk" style="margin:0;color:var(--muted);font-size:14px"></p>
+</div>
+<div class="kout">
+<div class="box">
+<div class="khead"><h3 style="margin:0">Таблица данных поворота (CYCLE800), набор <span id="k-nrs">1</span></h3><button type="button" id="k-cc">Скопировать $TC_CARR</button></div>
+<p style="font-size:13px;color:var(--muted);margin:6px 0 0">Эти числа вписать в экран данных поворота. Под числом — параметр, куда оно попадает.</p>
+<div class="tw"><table class="kt" id="k-tab"></table></div>
+<pre class="kl" id="k-carr"></pre>
+</div>
+<div class="box">
+<div class="khead"><h3 style="margin:0">TRAORI — машинные данные канала</h3><button type="button" id="k-ct">Скопировать TRAORI</button></div>
+<p style="font-size:13px;color:var(--muted);margin:6px 0 0">Точка оси C взята на пересечении с осью A. После записи — NewConfig.</p>
+<div class="tw"><table class="kt" id="k-tra"></table></div>
+<pre class="kl" id="k-tral"></pre>
+</div>
+</div>
+<p class="warn">Это проект значений. В ЧПУ записывать только по решению инженера; перед записью сохранить архив.</p>
+</section>
+</div>
+<script>
+(()=>{
+const D=Math.PI/180,R=10,RD=15,FREE=.4;
+const Cw=1000.0412,Cz=-1198.051,vw=.0412,vz=-398.051,ZA=248;
+const dX=.0839,dY=.0276;
+const bw=t=>vw*Math.cos(t*D)-vz*Math.sin(t*D),bzf=t=>vw*Math.sin(t*D)+vz*Math.cos(t*D);
+const Yt=t=>Cw-bw(t),Zt=t=>Cz-bzf(t);
+const ex=t=>-.003*Math.sin(t*D);
+const arc=(cx,cz,r,a0,a1,n=10)=>Array.from({length:n+1},(_,i)=>{const a=(a0+(a1-a0)*i/n)*D;return[cx+r*Math.cos(a),cz+r*Math.sin(a)]});
+const rc=(x0,x1,z0,z1)=>[[x0,z0],[x1,z0],[x1,z1],[x0,z1]];
+const HOUSING=[[rc(-250,250,1345,2600),'f3'],[rc(-60,60,1305,1345),'f2'],[rc(-97,97,1128,1305),'s'],[rc(-114,114,1083,1128),'f2'],[rc(-176,176,790,1083),'s'],
+ [[[-233,775],[233,775],[233,735],[215,690],[-215,690],[-233,735]],'f2'],[rc(-195,195,775,790),'f2']];
+const ARM=[[-205,672],[205,672],[232,645],[232,235],...arc(82,235,150,0,-90),...arc(-82,235,150,-90,-180),[-232,645]];
+const INNER=[[-185,620],[185,620],[185,245],...arc(62,245,123,0,-90),...arc(-62,245,123,-90,-180)];
+const ROT=[[rc(-100,100,40,85),'f2'],[rc(-75,75,0,40),'f3'],[rc(-40,40,-45,0),'f2'],[rc(-14,14,-137,-45),'s']];
+const FILL={f2:'var(--face2)',f3:'var(--face3)',s:'var(--surface)'};
+const F=(v,n=4)=>{if(Math.abs(v)<.5*10**-n)v=0;return(v<0?'−':'')+Math.abs(v).toFixed(n).replace('.',',')};
+const BASE={X:2000,Y:1000,Z:-800};
+const pg=(P,fill,extra='')=>`<polygon points="${P.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}" fill="${fill}" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round" ${extra}/>`;
+
+/* ---------- сцены ---------- */
+const S={};
+const side0={X:2000,Y:1000,Z:-800,A:0,C:0,st:1,bz:FREE};
+const sw=(ax,c,cap,d=2)=>[{t:800,s:{[ax]:c+d},cap},{t:1300,s:{[ax]:c-d}},{t:800,s:{[ax]:c}}];
+S.prep={view:'side',ind:null,dim:1,mcs:99,init:{...side0,Z:-700,A:20,st:0,bz:0},fr:[
+ {t:1600,cap:'1. Вставить оправку с шариком в шпиндель'},
+ {t:2000,s:{A:0},cap:'2. Ось A в 0, ось C в 0'},
+ {t:1400,cap:'3. Сориентировать шпиндель (SPOS)'},
+ {t:2200,cap:'4. В MDA: <code>TRAFOOF</code>, <code>TCARR=0</code>, включить базу (например, <code>G505</code>)'},
+ {t:2800,cap:'5. Замерить оправку: от торца шпинделя до кончика шарика и диаметр шарика'}]};
+S.z0={view:'side',ind:'zb',mcs:9,init:{...side0,Z:-740,st:0,bz:0},fr:[
+ {t:1800,s:{st:1},cap:'1. Стойку на стол под шарик. Индикатор вертикально, наконечник вверх'},
+ {t:2200,s:{Z:-800},cap:'2. Опустить Z: нижняя вершина шарика нажала на наконечник, стрелка прошла 0,3–0,5 мм'},
+ ...sw('X',2000,'3. Покачать X — найти вершину'),
+ ...sw('Y',1000,'4. Покачать Y — найти вершину'),
+ {t:1400,s:{bz:FREE},cap:'5. Повернуть шкалу индикатора: стрелка на 0'},
+ {t:2600,rec:['Z при A = 0','Z'],cap:'6. Установить в этой точке X0, Y0, Z0 в базе'}]};
+const appr=(th,n)=>[
+ {t:2400,s:{Z:Zt(th)+3},cap:n+'. Опустить Z: подвести нижнюю вершину шарика к индикатору'},
+ {t:1800,s:{Z:Zt(th)+.25},cap:n+'. Последний миллиметр — маховичком, медленно'},
+ ...sw('X',2000,(n+1)+'. Покачать X — найти вершину',1.5),
+ ...sw('Y',Yt(th),(n+2)+'. Покачать Y — найти вершину',1.5),
+ {t:1800,s:{Z:Zt(th)},cap:(n+3)+'. Опустить Z, пока стрелка не встанет на 0'},
+ {t:2600,rec:[th>0?'Z при A = +угол':'Z при A = −угол','Z'],cap:(n+4)+'. Записать Z с экрана'}];
+S.zp={view:'side',ind:'zb',init:{...side0},fr:[
+ {t:1600,s:{Z:-760},cap:'1. Поднять Z вверх, чтобы не ударить по индикатору при повороте оси A'},
+ {t:3000,s:{A:90},cap:'2. Повернуть ось A на +90'},
+ {t:2600,s:{Y:Yt(90)},cap:'3. Ехать по Y, пока шарик не встанет над индикатором'},
+ ...appr(90,4)]};
+S.zm={view:'side',ind:'zb',init:{...side0,Y:Yt(90),Z:Zt(90),A:90},fr:[
+ {t:3000,s:{Z:-770},cap:'1. Поднять Z вверх, чтобы не ударить по индикатору при повороте оси A'},
+ {t:2400,s:{Y:1000},cap:'2. Ехать по Y в 0'},
+ {t:5000,s:{A:-90},cap:'3. Повернуть ось A на −90'},
+ {t:2600,s:{Y:Yt(-90)},cap:'4. Ехать по Y, пока шарик не встанет над индикатором'},
+ ...appr(-90,5)]};
+const Zh=Zt(90);
+S.tilt={view:'topA',ind:'xp',init:{X:1999.5,Y:Yt(90),Z:Zh,A:90,C:0,st:0,bz:0},fr:[
+ {t:1800,s:{st:1},cap:'1. Второй индикатор — вдоль X, с плюсовой стороны, в боковую вершину шарика'},
+ {t:1800,s:{X:2000.003},cap:'2. Ехать X к индикатору, пока стрелка не пройдёт 0,3–0,5 мм'},
+ ...sw('Y',Yt(90),'3. Покачать Y — найти вершину',1.5),
+ ...sw('Z',Zh,'4. Покачать Z — найти вершину',1.5),
+ {t:1200,s:{bz:FREE},cap:'5. Повернуть шкалу: стрелка на 0'},
+ {t:2000,rec:['Вдоль оси A при +угле','X'],cap:'6. Записать X с экрана'},
+ {t:1400,s:{X:1999.5},cap:'7. Отвести X от индикатора на 0,5 мм'},
+ {t:2400,s:{Y:1000,Z:-770},cap:'8. Поднять Z, ехать по Y в 0'},
+ {t:4000,s:{A:-90},cap:'9. Повернуть ось A на −90'},
+ {t:2600,s:{Y:Yt(-90),Z:Zh},cap:'10. Ехать по Y около +398, опустить Z на высоту пункта 4'},
+ {t:1800,s:{X:1999.997-.15},cap:'11. Ехать X к индикатору, пока стрелка почти не дойдёт до 0'},
+ ...sw('Y',Yt(-90),'12. Покачать Y — найти вершину',1.5),
+ ...sw('Z',Zh,'13. Покачать Z — найти вершину',1.5),
+ {t:1600,s:{X:1999.997},cap:'14. Довести X до 0 по индикатору'},
+ {t:2400,rec:['Вдоль оси A при −угле','X'],cap:'15. Записать X с экрана'}]};
+const cInit={X:2000,Y:1000,Z:-800,A:0,C:0,st:0,bz:0};
+S.cx={view:'topC',ind:'xp',init:{...cInit},fr:[
+ {t:1400,cap:'1. Ось A в 0, ось C в 0, X0 Y0 Z0'},
+ {t:1800,s:{st:1},cap:'2. Индикатор вдоль X, с плюсовой стороны, в боковую вершину шарика. Поджат на 0,3–0,5 мм'},
+ ...sw('Y',1000,'3. Покачать Y — найти вершину',.3),
+ ...sw('Z',-800,'4. Покачать Z — найти вершину',.3),
+ {t:1200,s:{bz:FREE},cap:'5. Повернуть шкалу: стрелка на 0'},
+ {t:2000,rec:['X при C = 0','X'],cap:'6. Записать X с экрана'},
+ {t:1400,s:{X:1999.5},cap:'7. Отвести X от индикатора на 0,5 мм'},
+ {t:3000,s:{C:180},cap:'8. Повернуть ось C на 180'},
+ {t:1800,s:{X:2000+2*dX-.1},cap:'9. Ехать X к индикатору, пока стрелка почти не дойдёт до 0'},
+ ...sw('Y',1000+2*dY,'10. Покачать Y — найти вершину',.3),
+ ...sw('Z',-800,'11. Покачать Z — найти вершину',.3),
+ {t:1600,s:{X:2000+2*dX},cap:'12. Довести X до 0 по индикатору'},
+ {t:2400,rec:['X при C = 180','X'],cap:'13. Записать X с экрана'}]};
+S.cy={view:'topC',ind:'yp',init:{...cInit},fr:[
+ {t:1400,cap:'1. Ось C в 0, X0 Y0 Z0'},
+ {t:1800,s:{st:1},cap:'2. Индикатор вдоль Y, с плюсовой стороны, в боковую вершину шарика. Поджат на 0,3–0,5 мм'},
+ ...sw('X',2000,'3. Покачать X — найти вершину',.3),
+ ...sw('Z',-800,'4. Покачать Z — найти вершину',.3),
+ {t:1200,s:{bz:FREE},cap:'5. Повернуть шкалу: стрелка на 0'},
+ {t:2000,rec:['Y при C = 0','Y'],cap:'6. Записать Y с экрана'},
+ {t:1400,s:{Y:999.5},cap:'7. Отвести Y от индикатора на 0,5 мм'},
+ {t:3000,s:{C:180},cap:'8. Повернуть ось C на 180'},
+ {t:1800,s:{Y:1000+2*dY-.1},cap:'9. Ехать Y к индикатору, пока стрелка почти не дойдёт до 0'},
+ ...sw('X',2000+2*dX,'10. Покачать X — найти вершину',.3),
+ ...sw('Z',-800,'11. Покачать Z — найти вершину',.3),
+ {t:1600,s:{Y:1000+2*dY},cap:'12. Довести Y до 0 по индикатору'},
+ {t:2400,rec:['Y при C = 180','Y'],cap:'13. Записать Y с экрана'}]};
+S.chk={view:'side',ind:'zb',init:{...side0},fr:[
+ {t:2200,cap:'1. Индикатор под шарик, A0 C0, X0 Y0 Z0, стрелка на 0'},
+ {t:1800,cap:'2. В MDA: <code>TRAORI</code> и инструмент, который назвал наладчик'},
+ {t:3600,s:{A:90},tra:1,cap:'3. Медленно A на +90 — голова сама едет по Y и Z'},
+ {t:5200,s:{A:-90},tra:1,cap:'4. A на −90 — стрелка у нуля'},
+ {t:3200,s:{A:0},tra:1,cap:'5. A в 0'},
+ {t:2600,cap:'6. Стрелка всё время у 0 — хорошо. Ушла больше 0,01 мм — сообщить наладчику'}]};
+
+/* ---------- геометрия ---------- */
+function world(v,st){ // шарик в мм относительно точки нуля: b=[x,y,z]
+ if(v==='side'){const aw=st.Y-Cw,az=st.Z-Cz;return{aw,az,b:[st.X-2000+ex(st.A),aw+bw(st.A),az+bzf(st.A)]}}
+ if(v==='topA'){const ay=st.Y-Cw;return{ax:st.X-2000,ay,b:[st.X-2000+ex(st.A),ay+bw(st.A),st.Z-Zh]}}
+ const cs=Math.cos(st.C*D),sn=Math.sin(st.C*D),cx=st.X-2000-dX,cy=st.Y-1000-dY;
+ return{cx,cy,b:[cx+dX*cs-dY*sn,cy+dX*sn+dY*cs,st.Z+800]};
+}
+function reading(ind,b){ // сырое показание (+ при нажатии), null — нет касания
+ let lat,surf;
+ if(ind==='zb'){lat=Math.hypot(b[0],b[1]);if(lat>=R)return null;surf=-(b[2]-Math.sqrt(R*R-lat*lat));}
+ else if(ind==='xp'){lat=Math.hypot(b[1],b[2]);if(lat>=R)return null;surf=b[0]+Math.sqrt(R*R-lat*lat);}
+ else{lat=Math.hypot(b[0],b[2]);if(lat>=R)return null;surf=b[1]+Math.sqrt(R*R-lat*lat);}
+ const raw=surf-(R-FREE);return raw>0?raw:null;
+}
+/* ---------- отрисовка ---------- */
+let BZ=0;
+function dial(x,y,raw,side){
+ const v=(raw==null?0:raw)-BZ,a=v*360*D-Math.PI/2,r=24;
+ let t='';for(let k=0;k<20;k++){const q=k*18*D-Math.PI/2,l=k%5?3:6;t+=`<line x1="${(x+(r-l)*Math.cos(q)).toFixed(1)}" y1="${(y+(r-l)*Math.sin(q)).toFixed(1)}" x2="${(x+r*Math.cos(q)).toFixed(1)}" y2="${(y+r*Math.sin(q)).toFixed(1)}" stroke="var(--muted)" stroke-width="1"/>`}
+ const z=Math.abs(v)<.0005&&raw!=null;
+ const txt=raw==null?'нет касания':(z?'0,000':(v>0?'+':'−')+Math.abs(v).toFixed(3).replace('.',','));
+ const tx=side==='r'?x+r+8:x,ty=side==='r'?y+4:y+r+16,an=side==='r'?'start':'middle';
+ return `<g><circle cx="${x}" cy="${y}" r="${r}" fill="var(--surface)" stroke="var(--ind)" stroke-width="2"/>${t}
+ <text x="${x}" y="${y-r+15}" font-size="14" font-weight="600" fill="var(--ink)" text-anchor="middle">0</text>
+ <line x1="${x}" y1="${y}" x2="${(x+(r-5)*Math.cos(a)).toFixed(1)}" y2="${(y+(r-5)*Math.sin(a)).toFixed(1)}" stroke="${z?'var(--accent)':'var(--ind)'}" stroke-width="2.2" stroke-linecap="round"/>
+ <circle cx="${x}" cy="${y}" r="2.5" fill="var(--ind)"/>
+ <text x="${tx}" y="${ty}" font-size="17" font-weight="500" fill="${z?'var(--accent)':'var(--ind)'}" text-anchor="${an}" font-family="IBM Plex Mono,monospace">${txt}</text></g>`;
+}
+function drawSide(sc,st,w){
+ const s=.4,ox=340,oy=280,P=(x,z)=>[ox+x*s,oy-z*s];
+ const A=[w.aw,w.az],t=st.A*D,c=Math.cos(t),n=Math.sin(t);
+ const fix=p=>P(A[0]+p[0],A[1]+p[1]-ZA);
+ const rot=p=>{const x=p[0],z=p[1]-ZA;return P(A[0]+x*c-z*n,A[1]+x*n+z*c)};
+ let g='';
+ const tz=-300;g+=`<rect x="0" y="${oy-tz*s}" width="680" height="60" fill="var(--table)"/>`;
+ g+=`<text x="12" y="${oy-tz*s+20}" font-size="18" fill="var(--muted)">стол</text>`;
+ HOUSING.forEach(([p,f])=>g+=pg(p.map(fix),FILL[f]));
+ ROT.forEach(([p,f])=>g+=pg(p.map(rot),FILL[f]));
+ g+=pg(ARM.map(fix),'var(--surface)')+pg(INNER.map(fix),'var(--face3)');
+ g+=pg(rc(-115,115,85,440).map(rot),'none','stroke-dasharray="5 4" opacity=".6"');
+ const [bx,by]=P(w.b[1],w.b[2]);
+ g+=`<circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="${RD*s}" fill="var(--ball)" stroke="currentColor" stroke-width=".8"/>`;
+ const [axx,axy]=P(A[0],A[1]);
+ g+=`<circle cx="${axx.toFixed(1)}" cy="${axy.toFixed(1)}" r="8" fill="var(--surface)" stroke="var(--accent)" stroke-width="2"/><circle cx="${axx.toFixed(1)}" cy="${axy.toFixed(1)}" r="2.5" fill="var(--accent)"/>`;
+ g+=`<text x="${(axx+12).toFixed(1)}" y="${(axy-10).toFixed(1)}" font-size="18" fill="var(--accent)">ось A</text>`;
+ if(sc.dim){const [x0,y0]=rot([0,0]),[x1,y1]=rot([0,-160]);const xd=x0+70;
+  g+=`<line x1="${x0+44}" y1="${y0}" x2="${xd+6}" y2="${y0}" stroke="var(--muted)" stroke-dasharray="2 3"/><line x1="${x1+10}" y1="${y1}" x2="${xd+6}" y2="${y1}" stroke="var(--muted)" stroke-dasharray="2 3"/>
+  <line x1="${xd}" y1="${y0}" x2="${xd}" y2="${y1}" stroke="var(--accent)" stroke-width="1.5"/><text x="${xd+8}" y="${(y0+y1)/2}" font-size="18" fill="var(--accent)">торец → кончик</text><text x="${xd+8}" y="${(y0+y1)/2+15}" font-size="18" fill="var(--accent)">шарика</text>`;}
+ if(sc.ind){ // стойка под шариком
+  const off=(1-st.st)*520,r=reading('zb',w.b);
+  const tipz=r==null?-(R-FREE):-(R-FREE)-r; const tipd=-RD+(tipz+R);
+  const [tx,ty]=P(off,tipd),[bx0,by0]=P(off,tz);
+  g+=`<rect x="${bx0-34}" y="${by0-16}" width="68" height="16" fill="var(--face2)" stroke="currentColor"/>`;
+  g+=`<rect x="${bx0-5}" y="${(ty+70).toFixed(1)}" width="10" height="${Math.max(0,by0-16-ty-70).toFixed(1)}" fill="var(--face3)" stroke="currentColor"/>`;
+  g+=`<line x1="${tx}" y1="${ty.toFixed(1)}" x2="${tx}" y2="${(ty+22).toFixed(1)}" stroke="var(--ind)" stroke-width="2.5"/>`;
+  g+=dial(tx,ty+46,st.st>.99?r:null,'r');
+ }
+ g+=`<text x="12" y="20" font-size="18" fill="var(--muted)">вид сбоку, смотрим вдоль оси A (со стороны +X)</text>`;
+ g+=`<g font-size="18" fill="var(--muted)"><line x1="620" y1="380" x2="660" y2="380" stroke="var(--muted)"/><text x="664" y="384">Y</text><line x1="620" y1="380" x2="620" y2="340" stroke="var(--muted)"/><text x="620" y="335" text-anchor="middle">Z</text></g>`;
+ return g;
+}
+function drawTop(sc,st,w){
+ const topC=sc.view==='topC',EX=topC?150:1,s=topC?.5:.33,ox=topC?300:330,oy=topC?200:215;
+ const P=(x,y)=>[ox+x*s,oy-y*s];
+ const cen=topC?[w.cx*EX,w.cy*EX]:[w.ax,w.ay];
+ const cs=Math.cos(st.C*D),sn=Math.sin(st.C*D),Rt=p=>P(cen[0]+p[0]*cs-p[1]*sn,cen[1]+p[0]*sn+p[1]*cs);
+ let g='';
+ const [ccx,ccy]=P(cen[0],cen[1]);
+ g+=`<circle cx="${ccx.toFixed(1)}" cy="${ccy.toFixed(1)}" r="${233*s}" fill="none" stroke="currentColor" stroke-dasharray="6 4" opacity=".55"/>`;
+ g+=`<circle cx="${ccx.toFixed(1)}" cy="${ccy.toFixed(1)}" r="${176*s}" fill="none" stroke="currentColor" stroke-dasharray="6 4" opacity=".4"/>`;
+ [[125,320],[-320,-125]].forEach(([a,b])=>g+=pg(rc(a,b,-232,232).map(Rt),'var(--face3)','fill-opacity=".85"'));
+ if(!topC){ // шпиндель, проекция сверху
+  const t=st.A*D,wy=z=>cen[1]-(z-ZA)*Math.sin(t);
+  [[-115,115,85,440,'var(--surface)'],[-100,100,40,85,'var(--face2)'],[-75,75,0,40,'var(--face3)'],[-40,40,-45,0,'var(--face2)'],[-14,14,-137,-45,'var(--surface)']]
+   .forEach(([x0,x1,z0,z1,f])=>g+=pg([[x0,wy(z0)],[x1,wy(z0)],[x1,wy(z1)],[x0,wy(z1)]].map(p=>P(cen[0]+p[0],p[1])),f));
+ } else {
+  g+=pg(rc(-100,100,-100,100).map(Rt),'none','opacity=".5"');
+ }
+ // метка нуля C
+ const m=Rt([-165,-165]),m2=Rt([-195,-195]);
+ g+=`<line x1="${m[0].toFixed(1)}" y1="${m[1].toFixed(1)}" x2="${m2[0].toFixed(1)}" y2="${m2[1].toFixed(1)}" stroke="var(--accent)" stroke-width="3"/>`;
+ g+=`<text x="${(m2[0]+(m2[0]<m[0]?-6:6)).toFixed(1)}" y="${(m2[1]+(m2[1]>m[1]?14:-4)).toFixed(1)}" font-size="18" fill="var(--accent)" text-anchor="${m2[0]<m[0]?'end':'start'}">C ${Math.round(st.C)}°</text>`;
+ g+=`<circle cx="${ccx.toFixed(1)}" cy="${ccy.toFixed(1)}" r="3" fill="var(--accent)"/>`;
+ const bd=topC?[w.b[0]*EX,w.b[1]*EX]:[w.b[0],w.b[1]];const [bx,by]=P(bd[0],bd[1]);
+ const RDt=topC?24:RD/s*.33*1.4;
+ g+=`<circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="${(RDt*s).toFixed(1)}" fill="var(--ball)" stroke="currentColor" stroke-width=".8"/>`;
+ if(sc.ind){const r=st.st>.99?reading(sc.ind,w.b):null,rr=reading(sc.ind,w.b);
+  const tip=rr==null?(R-FREE):(R-FREE)+rr; const td=RDt+(tip-R)*EX; const off=(1-st.st)*400;
+  let tx,ty,dx,dy;
+  if(sc.ind==='xp'){[tx,ty]=P(td+off,0);dx=1;dy=0}else{[tx,ty]=P(0,td+off);dx=0;dy=-1}
+  const L=24;g+=`<line x1="${tx.toFixed(1)}" y1="${ty.toFixed(1)}" x2="${(tx+dx*L).toFixed(1)}" y2="${(ty+dy*L).toFixed(1)}" stroke="var(--ind)" stroke-width="2.5"/>`;
+  const qx=tx+dx*(L+24),qy=ty+dy*(L+24);
+  g+=`<line x1="${(qx+dx*24).toFixed(1)}" y1="${(qy+dy*24).toFixed(1)}" x2="${(qx+dx*80).toFixed(1)}" y2="${(qy+dy*80).toFixed(1)}" stroke="currentColor" stroke-width="6" opacity=".35"/>`;
+  g+=dial(qx,qy,r,sc.ind==='xp'?'b':'r');
+ }
+ g+=`<text x="12" y="20" font-size="18" fill="var(--muted)">вид сверху${topC?' · смещения ×150':''}</text>`;
+ // оси
+ g+=`<g font-size="18" fill="var(--muted)"><line x1="620" y1="${topC?395:405}" x2="660" y2="${topC?395:405}" stroke="var(--muted)"/><text x="664" y="${topC?399:409}">X</text><line x1="620" y1="${topC?395:405}" x2="620" y2="${topC?355:365}" stroke="var(--muted)"/><text x="616" y="${topC?350:360}" text-anchor="middle">Y</text></g>`;
+ return g;
+}
+/* ---------- плеер ---------- */
+const q2=m=>(m[0]==='A'||m[0]==='C')?'поворот '+m:'едет '+m;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ease=k=>k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+document.querySelectorAll('[data-scene]').forEach(el=>{
+ const sc=S[el.dataset.scene],top=sc.view!=='side',H=top?420:410;
+ el.innerHTML=`<svg viewBox="0 0 680 ${H}" role="img" aria-label="Анимация: ${el.parentElement.querySelector('h2').textContent}" style="color:var(--ink)"></svg>
+ <div class="cap"></div><div class="ctl"><button type="button" class="pl">Пауза</button><button type="button" class="rs">Сначала</button><div class="prog"><i></i></div></div>
+ <div class="rec"></div><div class="bar"></div>`;
+ const svg=el.querySelector('svg'),cap=el.querySelector('.cap'),bar=el.querySelector('.bar'),rec=el.querySelector('.rec'),pi=el.querySelector('.prog i'),pl=el.querySelector('.pl');
+ const total=sc.fr.reduce((a,f)=>a+f.t,0)+1500;
+ // предрасчёт ключевых состояний
+ const keys=[{...sc.init}];sc.fr.forEach(f=>keys.push({...keys[keys.length-1],...(f.s||{})}));
+ let T=0,last=null,playing=!reduce,vis=false;
+ function stateAt(T){
+  let acc=0;for(let i=0;i<sc.fr.length;i++){const f=sc.fr[i];if(T<acc+f.t){const k=ease((T-acc)/f.t),a=keys[i],b=keys[i+1],o={};
+    for(const q in b)o[q]=a[q]+(b[q]-a[q])*k;
+    if(f.tra){o.Y=Yt(o.A);o.Z=Zt(o.A)}
+    return{st:o,i}}acc+=f.t}
+  return{st:keys[keys.length-1],i:sc.fr.length-1};
+ }
+ function render(){
+  const {st,i}=stateAt(T),w=world(sc.view==='side'?'side':sc.view,st);
+  let mv='';const a=keys[i],b=keys[i+1]||a;
+  [['A',' ↻'],['C',' ↻'],['X',''],['Y',''],['Z',''],['st','']].some(([q,sym])=>{const d=b[q]-a[q];if(Math.abs(d)>.05||(q!=='A'&&q!=='C'&&Math.abs(d)>.0005)){mv=q==='st'?'':q+(q==='A'||q==='C'?(d>0?' → +':' → −'):(d>0?' +':' −'));return true}return false});
+  const badge=mv&&T<total-1500?`<g><rect x="510" y="6" width="164" height="34" rx="4" fill="var(--accent)"/><text x="592" y="29" font-size="19" font-weight="500" fill="var(--surface)" text-anchor="middle">${q2(mv)}</text></g>`:'';
+  BZ=st.bz;svg.innerHTML=(sc.view==='side'?drawSide(sc,st,w):drawTop(sc,st,w))+badge;
+  cap.innerHTML=(()=>{for(let j=i;j>=0;j--)if(sc.fr[j].cap)return sc.fr[j].cap;return''})();
+  const r=sc.ind&&st.st>.99?reading(sc.ind,w.b):null;
+  const dv=r==null?0:r-st.bz,disp=r==null?'<span class="k">нет касания</span>':(Math.abs(dv)<.0005?'0,000':(dv>0?'+':'−')+Math.abs(dv).toFixed(3).replace('.',','));
+  const M=sc.mcs!=null&&i<sc.mcs,o=M?{X:0,Y:0,Z:0}:BASE;
+  bar.innerHTML=`<span><span class="k">${M?'МКС':'база'}</span> X ${F(st.X-o.X)}</span><span>Y ${F(st.Y-o.Y)}</span><span>Z ${F(st.Z-o.Z)}</span><span>A ${F(st.A,1)}</span><span>C ${F(st.C,1)}</span>`+(sc.ind?`<span class="ind">индикатор ${disp}</span>`:'');
+  let acc=0,ch='';sc.fr.forEach((f,j)=>{acc+=f.t;if(f.rec&&T>=acc-f.t+300){const k=keys[j+1];ch+=`<span class="chip">${f.rec[0]} → ${F(k[f.rec[1]]-BASE[f.rec[1]])}</span>`}});
+  rec.innerHTML=ch;pi.style.width=(100*Math.min(T,total)/total).toFixed(1)+'%';
+ }
+ function tick(ts){if(last==null)last=ts;const dt=Math.min(ts-last,60);last=ts;
+  if(playing&&vis){T+=dt;if(T>total)T=0;render()}requestAnimationFrame(tick)}
+ pl.textContent=playing?'Пауза':'Пуск';
+ pl.onclick=()=>{playing=!playing;pl.textContent=playing?'Пауза':'Пуск'};
+ el.querySelector('.rs').onclick=()=>{T=0;render()};
+ try{new IntersectionObserver(e=>{vis=e[0].isIntersecting},{threshold:.2}).observe(el)}catch(e){vis=true}
+ T=reduce?total-1:0;render();requestAnimationFrame(tick);
+});
+})();
+</script>
+<script>
+(()=>{
+const $=id=>document.getElementById('k-'+id);
+const fm=(v,d=4)=>{let t=(Math.round(v*10**d)/10**d).toFixed(d);t=t.replace(/\.?0+$/,'');return t==='-0'?'0':t};
+const U={'x+':[1,0,0],'x-':[-1,0,0],'y+':[0,1,0],'y-':[0,-1,0]};
+const num=id=>{const v=$(id).value;return v===''?NaN:+v};
+let txtC='',txtT='';
+function calc(){
+ const req=['lt','db','th','z0','zp','zm','x0','x1','y0','y1'];
+ if(req.some(k=>isNaN(num(k)))){$('err').textContent='Заполните все поля осей A и C';return}
+ const th=num('th');if(th<=10||th>120){$('err').textContent='Угол A — от 10° до 120°';return}
+ $('err').textContent='';
+ const u=U[$('ad').value],w=[-u[1],u[0],0];
+ const Lb=num('lt')-num('db')/2,t=th*Math.PI/180;
+ const Rz=(num('z0')-(num('zp')+num('zm'))/2)/(1-Math.cos(t));
+ const s=(num('zp')-num('zm'))/(2*Math.sin(t));
+ const LA=Rz-Lb;
+ const I3=[s*w[0],s*w[1],LA];
+ const T=[(num('x0')-num('x1'))/2,(num('y0')-num('y1'))/2];
+ const I2=[T[0]-I3[0],T[1]-I3[1],-LA];
+ const I1=[-(I2[0]+I3[0]),-(I2[1]+I3[1]),0];
+ const V1=[0,0,1],V2=u,I4=[0,0,0];
+ $('rR').textContent=fm(Rz,3);$('rL').textContent=fm(LA,3);$('rS').textContent=fm(s,4);$('rC').textContent=fm(T[0],4)+' / '+fm(T[1],4);
+ let ck='L шарика (торец → центр) = '+fm(Lb,3)+' мм. ';
+ if(!isNaN(num('xp'))&&!isNaN(num('xm'))){const d=num('xp')-num('xm');const ang=Math.atan2(d,2*Rz*Math.sin(t))*180/Math.PI;ck+='Перекос оси A: разница '+fm(d,4)+' мм → '+fm(ang,4)+'° ('+fm(Math.tan(ang*Math.PI/180)*100,4)+' мм на 100 мм). '}
+ if(LA<50||LA>800)ck+='Плечо вне 50…800 мм — проверьте знаки и отсчёты.';
+ $('chk').textContent=ck;
+ const nr=Math.max(1,Math.round(num('nr'))||1);$('nrs').textContent=nr;
+ const rows=[['I1','вектор смещения 1',1,I1],['V1','ось вращения 1 (C)',7,V1],['I2','вектор смещения 2',4,I2],['V2','ось вращения 2 (A)',10,V2],['I3','вектор смещения 3',15,I3],['I4','вектор смещения 4',18,I4]];
+ $('tab').innerHTML='<tr><th style="width:30%"></th><th>X</th><th>Y</th><th>Z</th></tr>'+rows.map(([n,d,c,v])=>`<tr><td><b style="font-weight:500">${n}</b><small style="font-family:var(--f-ui)">${d}</small></td>`+v.map((x,i)=>`<td class="v">${fm(x)}<small>$TC_CARR${c+i}</small></td>`).join('')+'</tr>').join('');
+ const C=(a,v)=>[0,1,2].map(i=>`$TC_CARR${a+i}[${nr}]=${fm(v[i])}`).join('\n');
+ txtC=`; PROJECT CYCLE800, набор поворота ${nr}\n; I1\n${C(1,I1)}\n; I2\n${C(4,I2)}\n; V1\n${C(7,V1)}\n; V2\n${C(10,V2)}\n; I3\n${C(15,I3)}\n; I4\n${C(18,I4)}`;
+ $('carr').textContent=txtC;
+ const J=[I2[0],I2[1],0],P=[I1[0],I1[1],-I3[2]];
+ const tr=[['24500','TRAFO5_PART_OFFSET_1','как I1, Z = −L_A',P],['24560','TRAFO5_JOINT_OFFSET_1','как I2, Z = 0',J],['24550','TRAFO5_BASE_TOOL_1','как I3',I3],['24570','TRAFO5_AXIS1_1','ось C, как V1',V1],['24572','TRAFO5_AXIS2_1','ось A, как V2',V2]];
+ $('tra').innerHTML='<tr><th style="width:36%">MD</th><th>[0] X</th><th>[1] Y</th><th>[2] Z</th></tr>'+tr.map(([m,n,d,v])=>`<tr><td><b style="font-weight:500">${m}</b><small>${n}</small><small style="font-family:var(--f-ui)">${d}</small></td>`+v.map(x=>`<td class="v">${fm(x)}</td>`).join('')+'</tr>').join('');
+ const L=(n,v)=>[0,1,2].map(i=>`$MC_${n}[${i}]=${fm(v[i])}`).join('\n');
+ txtT=`; PROJECT TRAORI(1), точка оси C = пересечение с осью A\n${tr.map(([m,n,d,v])=>L(n,v)).join('\n')}\n; затем NewConfig`;
+ $('tral').textContent=txtT;
+}
+function copy(btn,pre,get){const old=btn.textContent;const done=m=>{btn.textContent=m;setTimeout(()=>btn.textContent=old,1400)};
+ try{navigator.clipboard.writeText(get()).then(()=>done('Скопировано'),()=>{sel(pre);done('Выделено — Ctrl+C')})}catch(e){sel(pre);done('Выделено — Ctrl+C')}}
+function sel(el){const r=document.createRange();r.selectNodeContents(el);const g=getSelection();g.removeAllRanges();g.addRange(r)}
+$('cc').onclick=()=>copy($('cc'),$('carr'),()=>txtC);$('ct').onclick=()=>copy($('ct'),$('tral'),()=>txtT);
+const KEY='titanKin1',els=[...document.querySelectorAll('#calc input,#calc select')],def={};
+els.forEach(e=>def[e.id]=e.value);
+try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v)els.forEach(e=>{if(e.id in v)e.value=v[e.id]})}catch(e){}
+const store=()=>{try{const v={};els.forEach(e=>v[e.id]=e.value);localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}};
+els.forEach(e=>e.addEventListener('input',()=>{calc();store()}));
+$('ex').onclick=()=>{els.forEach(e=>e.value=def[e.id]);try{localStorage.removeItem(KEY)}catch(e){}calc()};
+calc();
+})();
+</script>
+</body>
+</html>
